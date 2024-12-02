@@ -5,7 +5,7 @@ let computation pair =
   abs (fst - snd)
 
 let pair_of_lists =
-  let lns = Parsing.Text.seq_of_lns "./puzzles/data.txt" in
+  let lns = Parsing.Text.seq_of_lns "./puzzles/day1.txt" in
   lns
   |> Seq.map @@ Parsing.SString.ws_split
   |> Seq.map @@ Pair.head_pair_of_list

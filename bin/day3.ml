@@ -1,7 +1,8 @@
 open Lib
 
-let line_mapper ln = failwith "todo"
+let line_mapper _ln = failwith "todo"
 
-let seq_of_levels () =
+let () =
   let lns = Parsing.Text.seq_of_lns "./puzzles/day3.exp" in
-  Seq.map line_mapper lns
+  let _x = Seq.map line_mapper lns in
+  ()
