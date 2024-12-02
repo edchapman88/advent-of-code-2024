@@ -5,10 +5,10 @@ let monotonic_decr_vec = List.rev monotonic_incr_vec
 let monotonic_incr a b = b - a >= 0
 
 let%expect_test "pairwise_cond" =
-  Sseq.pairwise_cond monotonic_incr @@ List.to_seq monotonic_incr_vec
+  Sseq.pairwise_all monotonic_incr @@ List.to_seq monotonic_incr_vec
   |> string_of_bool |> print_endline;
 
-  Sseq.pairwise_cond monotonic_incr @@ List.to_seq monotonic_decr_vec
+  Sseq.pairwise_all monotonic_incr @@ List.to_seq monotonic_decr_vec
   |> string_of_bool |> print_endline;
   [%expect {|
       true
