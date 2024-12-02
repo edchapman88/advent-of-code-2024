@@ -7,7 +7,7 @@ let string_of_int_seq seq =
   in
   aux "" seq
 
-let pairwise_cond predicate xs =
+let pairwise_all predicate xs =
   let xs = Seq.memoize xs in
   let xs_peeked = Seq.drop 1 xs in
   Seq.for_all2 predicate xs xs_peeked
