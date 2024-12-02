@@ -1,0 +1,6 @@
+(library
+ (name test_day1)
+ (libraries lib)
+ (inline_tests
+   (deps ./lines_of_text.txt))
+ (preprocess (pps ppx_inline_test ppx_expect)))
