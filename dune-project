@@ -19,7 +19,7 @@
  (name aoc)
  (synopsis "Advent of Code 2024")
  (description "A longer description")
- (depends ocaml dune core)
+ (depends ocaml dune core re)
  (tags
   (topics "to describe" your project)))
 
