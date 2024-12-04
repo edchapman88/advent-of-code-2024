@@ -14,6 +14,7 @@ depends: [
   "dune" {>= "3.16"}
   "core"
   "re"
+  "containers-data"
   "odoc" {with-doc}
 ]
 build: [
