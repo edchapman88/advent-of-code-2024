@@ -11,3 +11,10 @@ let head_pair_of_list ls =
 let map f pair =
   let fst, snd = pair in
   (f fst, f snd)
+
+let print_pair el_printer pair =
+  print_string "\n(";
+  el_printer (fst pair);
+  print_string ",";
+  el_printer (snd pair);
+  print_string ")\n"
