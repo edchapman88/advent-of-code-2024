@@ -18,16 +18,6 @@ let equation_of_line ln =
       let seq = List.hd tl in
       { test = int_of_string hd; seq = int_seq_of_str seq }
 
-type solution =
-  | Valid
-  | Possible of int
-
-let int_of_sol = function
-  | Valid -> failwith "missed a valid solution"
-  | Possible p -> p
-
-let ints_of_sols sols = List.map int_of_sol sols
-
 let poss_solutions test solutions =
   List.filter_map (fun sol -> if sol <= test then Some sol else None) solutions
 
@@ -38,12 +28,10 @@ type validity =
   | True of int
   | False
 
-let print_int_list ls = Sseq.string_of_int_seq (List.to_seq ls) |> print_endline
-
 let equation_ok all_ops eq =
   match eq.seq with
   | [] -> failwith "empty seq"
-  | fs :: [] -> failwith "1 element seq"
+  | _fs :: [] -> failwith "1 element seq"
   | fs :: sn :: rest ->
       let init_results = List.map (fun op -> op fs sn) all_ops in
       let solutions = poss_solutions eq.test init_results in

@@ -11,7 +11,6 @@ type dir =
 type grid = {
   pos : pos;
   dir : dir;
-  invalid : pos list;
   size : int * int;
 }
 
@@ -59,7 +58,7 @@ let off_grid grid =
   x > maxx || y > maxy || x < 0 || y < 0
 
 let () =
-  match off_grid { pos = (-1, 2); size = (3, 3); invalid = []; dir = Up } with
+  match off_grid { pos = (-1, 2); size = (3, 3); dir = Up } with
   | true -> print_endline "true"
   | false -> print_endline "false"
 
@@ -120,16 +119,14 @@ let parse () =
 
 let () =
   let chars, invalid, start = parse () in
-  match
-    run invalid [] { pos = start; size = grid_size chars; dir = Up; invalid }
-  with
+  match run invalid [] { pos = start; size = grid_size chars; dir = Up } with
   | Loop -> failwith "part 1 shouldnt loop"
   | Finite visited ->
       visited |> depduped |> List.length |> Printf.printf "part 1: %i"
 
 let compl_pos_ls pos_ls grid_size =
   (* 3,3 *)
-  let maxx, maxy = grid_size in
+  let maxx, _maxy = grid_size in
   let xs = List.init maxx Fun.id |> List.to_seq in
   let ys = List.init maxx Fun.id |> List.to_seq in
   let all = Seq.product xs ys |> List.of_seq in
@@ -147,7 +144,7 @@ let good_barr bar_pos invalid grid =
 
 let () =
   let chars, invalid, start = parse () in
-  let grid = { pos = start; size = grid_size chars; dir = Up; invalid } in
+  let grid = { pos = start; size = grid_size chars; dir = Up } in
   let barr_opts = barrier_options start (grid_size chars) invalid in
   barr_opts
   |> List.map (fun opt -> good_barr opt invalid grid)
