@@ -7,6 +7,28 @@ let head_pair_of_list ls =
       | snd :: _rest -> (fst, snd)
       | [] -> failwith "list only had one element")
 
+exception Odd_number
+
+(** [pairs_of_list [a;b;c;d;]] is [[(a,b);(c,d)]]. Split the list into a list of pairs, where pairs are taken from the head of the list, successively. A list with an odd number of elements raises [Odd_number]. *)
+let pairs_of_list ls =
+  let rec aux acc ls =
+    match ls with
+    | [] -> List.rev acc
+    | _fs :: [] -> raise Odd_number
+    | fs :: sn :: rest -> aux ((fs, sn) :: acc) rest
+  in
+  aux [] ls
+
+(** Like [pairs_of_list], but if the list has an odd number of elements, the 'remainder' (the last element) is returned as [Some 'a] in the second element of the returned tuple. *)
+let pairs_of_list_r ls =
+  let rec aux acc ls =
+    match ls with
+    | [] -> (List.rev acc, None)
+    | fs :: [] -> (List.rev acc, Some fs)
+    | fs :: sn :: rest -> aux ((fs, sn) :: acc) rest
+  in
+  aux [] ls
+
 (** [map f pair] applies [f] to both the [fst] and [snd] element of the [pair], returning [(f fst, f snd)]. *)
 let map f pair =
   let fst, snd = pair in
