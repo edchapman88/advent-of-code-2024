@@ -21,7 +21,10 @@ let split stone_num =
   in
   Double stones
 
-let conditions =
+(* A condition is a tuple of: a function to test if the condition is relevant, and an update function to be applied if it is. *)
+type condition = (int -> bool) * (int -> stone_incr)
+
+let conditions : condition list =
   [
     ((fun stone -> stone == 0), fun _stone -> Single 1);
     (even_digits, split);
