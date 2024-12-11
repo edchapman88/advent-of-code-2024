@@ -51,3 +51,5 @@ let size lss =
   let n_rows = List.length lss in
   let n_cols = List.length row1 in
   (n_cols, n_rows)
+
+let print_loc (x, y) = Printf.printf "(%i,%i)\n" x y

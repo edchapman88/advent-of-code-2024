@@ -1,0 +1,8 @@
+open! Lib
+
+let even_digits stone =
+  let n_digits = string_of_int stone |> String.length in
+  if n_digits == 0 then failwith "stone must have a number"
+  else n_digits mod 2 == 0
+
+let () = even_digits 1146 |> string_of_bool |> print_endline

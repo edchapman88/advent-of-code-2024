@@ -12,3 +12,4 @@ val all_positions : 'a -> 'a list list -> loc list
 val fold : ('acc -> 'a -> 'acc) -> 'acc -> 'a list list -> 'acc
 val mapi : (loc -> 'a -> 'b) -> 'a list list -> 'b list list
 val foldi : ('acc -> loc -> 'a -> 'acc) -> 'acc -> 'a list list -> 'acc
+val print_loc : loc -> unit
