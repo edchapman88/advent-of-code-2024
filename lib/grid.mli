@@ -1,4 +1,11 @@
 type loc = int * int
+
+type dir =
+  | Up
+  | Right
+  | Down
+  | Left
+
 type size = int * int
 
 val size : 'a list list -> size
@@ -13,3 +20,5 @@ val fold : ('acc -> 'a -> 'acc) -> 'acc -> 'a list list -> 'acc
 val mapi : (loc -> 'a -> 'b) -> 'a list list -> 'b list list
 val foldi : ('acc -> loc -> 'a -> 'acc) -> 'acc -> 'a list list -> 'acc
 val print_loc : loc -> unit
+val at : 'a list list -> loc -> 'a
+val move : loc -> dir -> loc

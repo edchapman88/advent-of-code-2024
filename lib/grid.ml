@@ -4,7 +4,20 @@
    [ (0,2); (1,20; (2,2) ]]
   *)
 
+type dir =
+  | Up
+  | Right
+  | Down
+  | Left
+
 type loc = int * int
+
+let move (x, y) dir =
+  match dir with
+  | Up -> (x, y + 1)
+  | Down -> (x, y - 1)
+  | Right -> (x + 1, y)
+  | Left -> (x - 1, y)
 
 type size = int * int
 (** A 3x3 grid (9 elements in total) has size [(3,3)]. *)
@@ -51,5 +64,8 @@ let size lss =
   let n_rows = List.length lss in
   let n_cols = List.length row1 in
   (n_cols, n_rows)
+
+let at lss (x, y) =
+  List.nth lss (List.length lss - y - 1) |> fun row -> List.nth row x
 
 let print_loc (x, y) = Printf.printf "(%i,%i)\n" x y
