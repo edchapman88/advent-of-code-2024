@@ -94,8 +94,3 @@ let () =
   equations () |> List.map incr_eq |> List.filter_map solve |> List.map cost
   |> List.fold_left ( + ) 0
   |> Printf.printf "part 2: %i\n"
-
-let () =
-  match is_pos_int 50.0000912319 with
-  | true -> print_endline "true"
-  | false -> print_endline "false"
