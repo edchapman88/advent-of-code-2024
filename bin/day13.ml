@@ -65,49 +65,25 @@ let () =
   |> List.fold_left ( + ) 0
   |> Printf.printf "part 1: %i\n"
 
-type button =
-  | A
-  | B
-
-let valid_x_eq_y x =
-  if 10000000000000 mod x == 0 then Some (10000000000000 / x) else None
-
-let can_make_x_eq_y equation =
-  let { ax; ay; bx; by; _ } = equation in
-  let more_x = if ax > bx then A else B in
-  let more_y = if ay > by then A else B in
-  let rec aux (x, y) a b =
-    (*Printf.printf "(%i,%i) %i %i for a=(%i,%i) b=(%i,%i)\n" x y a b ax ay bx by;*)
-    if x == y then
-      valid_x_eq_y x |> Option.map (fun lambda -> (lambda * a, lambda * b))
-    else if x > 100 || y > 100 then None
-    else
-      let incr = function
-        | A -> aux (x + ax, y + ay) (a + 1) b
-        | B -> aux (x + bx, y + by) a (b + 1)
-      in
-      if x > y then incr more_y else incr more_x
-  in
-  (* start with one press of A *)
-  aux (ax, ay) 1 0
-
 let is_pos_int x =
   let diff = Float.abs (x -. Float.round x) in
   (*Printf.printf "diff=%f\n" diff;*)
   diff < 0.001 && x > 0.
 
 let solve ({ x; y; ax; ay; bx; by } : equation) =
-  let [ x; y; ax; ay; bx; by ] =
-    List.map float_of_int [ x; y; ax; ay; bx; by ]
-  in
-  let b = (y -. (ay *. x /. ax)) /. (by -. (ay *. bx /. ax)) in
-  let a = (x -. (bx *. b)) /. ax in
-  Printf.printf "a:%f, b:%f\n" a b;
-  if is_pos_int a && is_pos_int b then (
-    let a, b = Pair.map (fun x -> x |> Float.round |> int_of_float) (a, b) in
-    Printf.printf " int a:%i, int b:%i\n" a b;
-    Some (a, b))
-  else None
+  match List.map float_of_int [ x; y; ax; ay; bx; by ] with
+  | [ x; y; ax; ay; bx; by ] ->
+      let b = (y -. (ay *. x /. ax)) /. (by -. (ay *. bx /. ax)) in
+      let a = (x -. (bx *. b)) /. ax in
+      Printf.printf "a:%f, b:%f\n" a b;
+      if is_pos_int a && is_pos_int b then (
+        let a, b =
+          Pair.map (fun x -> x |> Float.round |> int_of_float) (a, b)
+        in
+        Printf.printf " int a:%i, int b:%i\n" a b;
+        Some (a, b))
+      else None
+  | _ -> failwith "unreachable"
 
 let () =
   equations () |> List.filter_map solve |> List.map cost
