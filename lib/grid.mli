@@ -15,6 +15,14 @@ type dir =
   | Down
   | Left
 
+val of_lss : 'a list list -> 'a t
+(** [of_lss lss] is a grid. [lss] must be in the following configuration:
+
+  [ [[ (0,0); (1,0); (2,0) ];
+     [ (0,1); (1,1); (2,1) ];
+     [ (0,2); (1,2); (2,2) ]] ]
+*)
+
 val size : 'a t -> size
 (** [size grid] is [(width,height)]. *)
 
@@ -22,7 +30,7 @@ val off_grid : size -> loc -> bool
 val on_grid : size -> loc -> bool
 
 val wrap : size -> loc -> loc
-(** [wrap (w,h) (x,y)] is a location that is guaranteed to be on the grid of width [w] and height [h]. The location obtained is [(x mod w), (y mod h)] *)
+(** [wrap (w,h) (x,y)] is a location that is guaranteed to be on the grid of width [w] and height [h]. Negative co-ordinates and co-ordinates larger than the grid are 'wrapped' back onto the grid. *)
 
 val ( +@ ) : loc -> loc -> loc
 (** Elementwise add grid locations. *)

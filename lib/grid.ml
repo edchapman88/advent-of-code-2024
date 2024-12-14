@@ -7,7 +7,7 @@ type 'a t = 'a list list
   I.e.
   [ [[ (0,0); (1,0); (2,0) ];
      [ (0,1); (1,1); (2,1) ];
-     [ (0,2); (1,20; (2,2) ]] ]
+     [ (0,2); (1,2); (2,2) ]] ]
   *)
 
 type loc = int * int
@@ -18,6 +18,8 @@ type dir =
   | Right
   | Down
   | Left
+
+let of_lss lss = lss
 
 let size lss =
   let row = List.hd lss in
@@ -30,7 +32,14 @@ let off_grid size (x, y) =
   x > maxx || y > maxy || x < 0 || y < 0
 
 let on_grid size loc = Bool.not (off_grid size loc)
-let wrap (w, h) (x, y) = (x mod w, y mod h)
+
+let wrap (w, h) (x, y) =
+  let transform coord dim =
+    let offset = if coord < 0 then ((abs coord / dim) + 1) * dim else 0 in
+    (coord + offset) mod dim
+  in
+  (transform x w, transform y h)
+
 let ( +@ ) (ax, ay) (bx, by) = (ax + bx, ay + by)
 let ( -@ ) (ax, ay) (bx, by) = (ax - bx, ay - by)
 let delta (ax, ay) (bx, by) = (bx - ax, by - ay)

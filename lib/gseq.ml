@@ -7,9 +7,10 @@ type 'a t = {
 }
 
 let of_lists lss =
-  let size = Grid.size lss in
+  let h = List.length lss in
+  let w = List.length (List.hd lss) in
   let seq = List.concat lss in
-  { size; seq }
+  { size = (w, h); seq }
 
 let pos_of_loc ~size ~loc =
   let w, _h = size in
