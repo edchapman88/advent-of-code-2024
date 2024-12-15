@@ -1,5 +1,6 @@
 open Lib
 
+(* Part 1 object type. *)
 type obj = {
   loc : Grid.loc;
   char : char;
@@ -54,10 +55,13 @@ let print_grid grid =
 
 let gps (x, y) = (100 * y) + x
 let boxes grid = Grid.all_locations 'O' grid
-let boxes' grid = Grid.all_locations '[' grid
 let score grid = boxes grid |> List.map gps |> List.fold_left ( + ) 0
+
+(* For part 2. *)
+let boxes' grid = Grid.all_locations '[' grid
 let score' grid = boxes' grid |> List.map gps |> List.fold_left ( + ) 0
 
+(* Part 1. *)
 let () =
   let grid, moves = parse () in
   moves
@@ -80,6 +84,7 @@ let expand_row row =
 
 let expand grid = Grid.to_lss grid |> List.map expand_row |> Grid.of_lss
 
+(* Object type for part 2. *)
 type obj' =
   | Robot of Grid.loc
   | Box of (Grid.loc * Grid.loc)
@@ -88,10 +93,13 @@ let locs_of_obj' = function
   | Robot loc -> [ loc ]
   | Box (l, r) -> [ l; r ]
 
+let all_locs objs = objs |> List.map locs_of_obj' |> List.concat
+
 let combine a b =
   if Option.is_none a || Option.is_none b then None
   else Some (List.append (Option.get a) (Option.get b))
 
+(* Return [Some objs] where [objs] is a list of objects to be shifted, or [None] if any of the affected objects get blocked and no shift will occur. *)
 let rec affected_objs ~grid dir (cur : obj') : obj' list option =
   let affected_of_loc loc =
     let infront_loc = Grid.move loc dir in
@@ -117,6 +125,7 @@ let rec affected_objs ~grid dir (cur : obj') : obj' list option =
       | Left -> affected_of_loc lloc
       | Right -> affected_of_loc rloc)
 
+(* Shift function for part 2. *)
 let shift' ~grid dir (objs : obj' list) =
   let shifted =
     objs
@@ -125,7 +134,7 @@ let shift' ~grid dir (objs : obj' list) =
            | Robot loc -> Robot (Grid.move loc dir)
            | Box locs -> Box (Pair.map (fun loc -> Grid.move loc dir) locs))
   in
-  let grid =
+  let grid_with_shifted =
     shifted
     |> List.fold_left
          (fun grid obj ->
@@ -136,20 +145,21 @@ let shift' ~grid dir (objs : obj' list) =
                Grid.overwrite grid rloc ']')
          grid
   in
-  let all_locs ls = ls |> List.map locs_of_obj' |> List.concat in
+  (* Write '.' to the locations that have become empty and have not become occupied by shifted objects. *)
   let to_write_empty =
     all_locs objs
     |> List.filter (fun empty_loc ->
-           (* if empty loc has been written to as a shifted position, return false *)
-           if
-             all_locs shifted
-             |> List.exists (fun shifted -> Grid.eq shifted empty_loc)
-           then false
-           else true)
+           (* if empty_loc has been written to as a shifted position, return false *)
+           all_locs shifted
+           |> List.exists (fun shifted -> Grid.eq shifted empty_loc)
+           |> Bool.not)
   in
   to_write_empty
-  |> List.fold_left (fun grid loc -> Grid.overwrite grid loc '.') grid
+  |> List.fold_left
+       (fun grid loc -> Grid.overwrite grid loc '.')
+       grid_with_shifted
 
+(* Part 2. *)
 let () =
   let grid, moves = parse () in
   let grid = expand grid in
@@ -158,10 +168,12 @@ let () =
     |> List.fold_left
          (fun grid move ->
            let robot_loc = Grid.all_locations '@' grid |> List.hd in
+           (* Returns [Some objs] or [None] if at least one of the objects gets blocked by a wall. *)
            affected_objs ~grid move (Robot robot_loc)
+           (* Shift the objects, returning a new grid. *)
            |> Option.map (shift' ~grid move)
-           |> fun grid' ->
-           if Option.is_none grid' then grid else Option.get grid')
+           (* Return the new grid, or the old grid as default if the shifting object were blocked by a wall. *)
+           |> Option.value ~default:grid)
          grid
   in
   final_grid |> print_grid;
