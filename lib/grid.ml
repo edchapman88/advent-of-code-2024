@@ -19,7 +19,14 @@ type dir =
   | Down
   | Left
 
+let string_of_dir = function
+  | Up -> "^"
+  | Down -> "v"
+  | Left -> "<"
+  | Right -> ">"
+
 let of_lss lss = lss
+let to_lss grid = grid
 
 let size lss =
   let row = List.hd lss in
@@ -73,9 +80,12 @@ let at lss (x, y) = List.nth lss y |> fun row -> List.nth row x
 
 let move (x, y) dir =
   match dir with
-  | Up -> (x, y + 1)
-  | Down -> (x, y - 1)
+  | Up -> (x, y - 1)
+  | Down -> (x, y + 1)
   | Right -> (x + 1, y)
   | Left -> (x - 1, y)
 
 let move_delta ~delta:(dx, dy) (x, y) = (x + dx, y + dy)
+
+let overwrite lss (x, y) el' =
+  lss |> mapi (fun (i, j) el -> if x = i && y = j then el' else el)

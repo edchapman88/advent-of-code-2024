@@ -15,6 +15,8 @@ type dir =
   | Down
   | Left
 
+val string_of_dir : dir -> string
+
 val of_lss : 'a list list -> 'a t
 (** [of_lss lss] is a grid. [lss] must be in the following configuration:
 
@@ -22,6 +24,9 @@ val of_lss : 'a list list -> 'a t
      [ (0,1); (1,1); (2,1) ];
      [ (0,2); (1,2); (2,2) ]] ]
 *)
+
+val to_lss : 'a t -> 'a list list
+(** Opposite of [of_lss]. *)
 
 val size : 'a t -> size
 (** [size grid] is [(width,height)]. *)
@@ -60,3 +65,6 @@ val move : loc -> dir -> loc
 
 val move_delta : delta:int * int -> loc -> loc
 (** [move_delta ~delta:(dx,dy) (x,y)] is [(x+dx, y+dy)], where all values may be positive or negative. *)
+
+val overwrite : 'a t -> loc -> 'a -> 'a t
+(** [overwrite grid loc x] is a grid with the value at [loc] overwritten with [x]. *)
