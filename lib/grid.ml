@@ -11,6 +11,16 @@ type 'a t = 'a list list
   *)
 
 type loc = int * int
+
+module LocSet () = Set.Make (struct
+  type t = loc
+
+  let compare (x0, y0) (x1, y1) =
+    match Stdlib.compare x0 x1 with
+    | 0 -> Stdlib.compare y0 y1
+    | c -> c
+end)
+
 type size = int * int
 
 type dir =
@@ -19,11 +29,23 @@ type dir =
   | Down
   | Left
 
+let all_dirs = [ Up; Right; Down; Left ]
+
 let string_of_dir = function
   | Up -> "^"
   | Down -> "v"
   | Left -> "<"
   | Right -> ">"
+
+type rotation =
+  | Clockwise
+  | AClockwise
+
+let rotate rot = function
+  | Up -> if rot = Clockwise then Right else Left
+  | Down -> if rot = Clockwise then Left else Right
+  | Left -> if rot = Clockwise then Up else Down
+  | Right -> if rot = Clockwise then Down else Up
 
 let of_lss lss = lss
 let to_lss grid = grid
@@ -89,3 +111,11 @@ let move_delta ~delta:(dx, dy) (x, y) = (x + dx, y + dy)
 
 let overwrite lss (x, y) el' =
   lss |> mapi (fun (i, j) el -> if x = i && y = j then el' else el)
+
+let print_grid string_of_el lss =
+  lss
+  |> List.iter (fun row ->
+         row
+         |> List.fold_left (fun str el -> str ^ string_of_el el) ""
+         |> print_endline);
+  print_endline ""

@@ -15,7 +15,25 @@ type dir =
   | Down
   | Left
 
+type rotation =
+  | Clockwise
+  | AClockwise
+
+module LocSet () : Set.S with type elt = loc
+(** A [Set.t] where the element type is [loc]. This functor is an alias for [Set.Make(IntPair)] where [IntPair] implements [Set.OrderedType] as follows:
+{[
+  type t = loc
+
+  let compare (x0, y0) (x1, y1) =
+    match Stdlib.compare x0 x1 with
+    | 0 -> Stdlib.compare y0 y1
+    | c -> c
+]}
+  *)
+
+val all_dirs : dir list
 val string_of_dir : dir -> string
+val rotate : rotation -> dir -> dir
 
 val of_lss : 'a list list -> 'a t
 (** [of_lss lss] is a grid. [lss] must be in the following configuration:
@@ -68,3 +86,5 @@ val move_delta : delta:int * int -> loc -> loc
 
 val overwrite : 'a t -> loc -> 'a -> 'a t
 (** [overwrite grid loc x] is a grid with the value at [loc] overwritten with [x]. *)
+
+val print_grid : ('a -> string) -> 'a t -> unit
