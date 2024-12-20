@@ -44,72 +44,36 @@ let track grid =
   find [] start
 
 let grid () =
-  Parsing.Text.seq_of_lns "./puzzles/day20.exp"
+  Parsing.Text.seq_of_lns "./puzzles/day20.txt"
   |> Seq.map String.to_seq |> Seq.map List.of_seq |> List.of_seq |> Grid.of_lss
 
-let not_visited ~visited loc =
-  visited |> List.exists (fun v -> Grid.eq v loc) |> Bool.not
-
-let rec cheats_from ~grid ~max_cheat_len ~saving ~track ~car_i car : LocSet.t =
-  let rec aux ~visited ~cheat_ends paths =
-    let open Grid in
-    let sorted_paths =
-      List.sort
-        (fun a b -> Stdlib.compare (List.length a) (List.length b))
-        paths
-    in
-    match sorted_paths with
-    | [] -> cheat_ends
-    | shortest :: other_paths ->
-        let cur = List.hd shortest in
-        let locs' =
-          all_dirs
-          |> List.map @@ move cur
-          |> List.filter @@ on_grid (size grid)
-          |> List.filter @@ not_visited ~visited
-        in
-        let visited = visited @ locs' in
-        let new_paths, cheat_paths =
-          locs'
-          |> List.partition_map (fun loc ->
-                 if at grid loc = '#' then Left (loc :: shortest)
-                 else Right (loc :: shortest))
-        in
-        let cheat_end_locs =
-          cheat_paths
-          |> List.filter_map (fun path ->
-                 let cheat_len = List.length path - 1 in
-                 let cheat_end_loc = List.hd path in
-                 let cheat_end_track_i =
-                   List.find_index
-                     (fun track_loc -> eq track_loc cheat_end_loc)
-                     track
-                   |> Option.get
-                 in
-                 if
-                   cheat_len <= max_cheat_len
-                   && cheat_end_track_i - car_i - cheat_len >= saving
-                 then Some cheat_end_loc
-                 else None)
-        in
-        aux ~visited
-          ~cheat_ends:(cheat_ends @ cheat_end_locs)
-          (other_paths @ new_paths)
-  in
-  aux ~visited:[ car ] ~cheat_ends:[] [ [ car ] ] |> LocSet.of_list
-
-let good_cheats ~grid ~max_cheat_len ~saving track =
-  (* get points on track that are far enough from the end to make a big enough saving *)
+let good_cheats ~max_cheat_len ~saving track =
   let cheat_from = track >@ List.length track - saving in
   cheat_from
-  |> List.mapi (fun car_i car ->
-         cheats_from ~grid ~max_cheat_len ~saving ~track ~car_i car)
-  |> List.fold_left
-       (fun acc cheats -> acc + (LocSet.to_list cheats |> List.length))
-       0
+  |> List.mapi (fun i car ->
+         let target_tarmac = LocSet.of_list (track @> (i + saving)) in
+         LocSet.inter (cheat_radius max_cheat_len car) target_tarmac
+         |> LocSet.filter (fun cheat_loc ->
+                let cheat_len = manhat cheat_loc car in
+                let track_i =
+                  track
+                  |> List.find_index (fun track_loc ->
+                         Grid.eq track_loc cheat_loc)
+                  |> Option.get
+                in
+                track_i - i - cheat_len >= saving))
+  |> List.fold_left (fun acc cheats -> acc @ LocSet.to_list cheats) []
 
+(* Part 1. *)
 let () =
-  let grid = grid () in
-  let track = track grid in
-  good_cheats ~grid ~max_cheat_len:20 ~saving:72 track
+  let track = track (grid ()) in
+  good_cheats ~max_cheat_len:2 ~saving:100 track
+  |> List.length
+  |> Printf.printf "part 1: %i\n"
+
+(* Part 2. *)
+let () =
+  let track = track (grid ()) in
+  good_cheats ~max_cheat_len:20 ~saving:100 track
+  |> List.length
   |> Printf.printf "part 2: %i\n"
