@@ -47,6 +47,17 @@ let sell ~seq (deltas : (int * int) list) =
   in
   aux deltas
 
+let find_last4 f ls =
+  let rec aux last_4 ls =
+    match ls with
+    | [] -> None
+    | hd :: tl ->
+        if List.length last_4 < 4 then aux (hd :: last_4) tl
+        else if f hd then Some (List.rev last_4)
+        else aux (hd :: List.filteri (fun i _ -> i < 3) last_4) tl
+  in
+  aux [] ls
+
 let parse_inits () =
   Parsing.Text.seq_of_lns "./puzzles/day22.exp"
   |> Seq.map int_of_string |> List.of_seq
@@ -56,14 +67,15 @@ let () =
   inits
   |> List.map (fun init -> evolve_n ~n:2000 init |> List.map price)
   |> List.map deltas
-  |> List.map @@ sell ~seq:[ -2; 1; -1; 3 ]
-  |> List.fold_left
-       (fun acc price ->
-         match price with
-         | Some p -> acc + p
-         | None -> acc)
-       0
-  |> Printf.printf "part 2: %i"
+  |> find_last4 (fun (p, _delta) -> p = 9)
+(*|> List.map @@ sell ~seq:[ -2; 1; -1; 3 ]*)
+(*|> List.fold_left*)
+(*(fun acc price ->*)
+(*match price with*)
+(*| Some p -> acc + p*)
+(*  | None -> acc)*)
+(*0*)
+(*|> Printf.printf "part 2: %i"*)
 
 (*let () =*)
 (*let inits = parse_inits () in*)
